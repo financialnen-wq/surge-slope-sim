@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>급등주 이평선 각도 스크리너 (국내)</title>
+<style>
+:root{--ink:#1c2430;--sub:#667085;--line:#e4e7ec;--bg:#f6f7f9;--card:#fff;--up:#d92d20;--dn:#175cd3;--ma5:#e8590c;--ma20:#1971c2;--g:#12b76a;--y:#f79009;--r:#f04438}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:19px}header .grow{flex:1}
+.asof{font-size:12px;color:var(--sub);text-align:right;line-height:1.4}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-size:13px;font-family:inherit}
+.btn:hover{background:#f3f6fb}.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+main{max-width:1240px;margin:0 auto;padding:16px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card>h2{margin:0 0 2px;font-size:17px}.card>.hint{color:var(--sub);font-size:13px;margin:0 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.fld{min-width:210px;flex:1}.fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}.fld .v{color:var(--ink);font-weight:700}
+.fld input[type=range]{width:100%}.fld select,.fld input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+@media(max-width:860px){.big2{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h3{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600}
+.nums{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.num .n{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-1px}.num .n small{font-size:22px}
+.num .l{font-size:12px;color:var(--sub)}.num .e{font-size:12px;color:var(--sub);margin-top:2px}
+.plain{margin-top:10px;font-size:13.5px;line-height:1.7}
+.light{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.lamp{display:flex;flex-direction:column;gap:5px;background:#2b3340;padding:7px 6px;border-radius:20px}
+.lamp i{width:20px;height:20px;border-radius:50%;background:#46505e}
+.lamp.g i:nth-child(3){background:var(--g);box-shadow:0 0 10px var(--g)}
+.lamp.y i:nth-child(2){background:var(--y);box-shadow:0 0 10px var(--y)}
+.lamp.r i:nth-child(1){background:var(--r);box-shadow:0 0 10px var(--r)}
+.light .t b{display:block;font-size:15px}.light .t span{font-size:12.5px;color:var(--sub)}
+.verdict{background:#f9fafb;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px}
+details{margin-top:10px}details>summary{cursor:pointer;color:var(--sub);font-size:13px;padding:4px 0}
+details[open]>summary{margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 11px}.kpi .l{font-size:11px;color:var(--sub)}.kpi .n{font-size:18px;font-weight:700}.kpi .s{font-size:11px;color:var(--sub)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--sub);font-weight:600;cursor:pointer;position:sticky;top:0;background:#fff;user-select:none}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f3f6fb}
+.scroll{max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--sub)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef2f6;font-size:12px;color:#475467}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg span{padding:6px 14px;cursor:pointer;background:#fff}.seg span.on{background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+.sc{border:1px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;background:#fff}
+.sc:hover{border-color:#98a2b3;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.sc .h{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.sc .h b{font-size:14px}
+.sc .m{font-size:11.5px;color:var(--sub);margin:1px 0 3px}.sc .b{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.badge{font-size:11.5px;padding:1px 7px;border-radius:9px}.b5{background:#fff0e6;color:var(--ma5)}.b20{background:#e7f1fb;color:var(--ma20)}.bg{background:#f2f4f7;color:#475467}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:4px 0 6px;flex-wrap:wrap}.legend i{display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle}
+.note{font-size:13px;color:var(--sub);line-height:1.8}.note b{color:var(--ink)}
+#modal{position:fixed;inset:0;background:rgba(16,24,40,.55);display:none;z-index:50;overflow:auto;padding:24px}
+#modal .box{background:#fff;border-radius:14px;max-width:1100px;margin:0 auto;padding:16px 18px}
+#modal .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#tip{position:fixed;pointer-events:none;background:#1c2430;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;display:none;z-index:99;line-height:1.5}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:99;max-width:90vw;white-space:pre-line}
+svg text{font-family:inherit}
+</style></head><body>
+<header>
+  <h1>급등주 이평선 각도 스크리너</h1><div class="grow"></div>
+  <div class="asof" id="asof"></div>
+  <button class="btn pri" id="btnUp">🔄 새 날짜 데이터 받기</button>
+  <button class="btn" id="btnPush" style="display:none">⬆ 깃허브에 올리기</button>
+</header>
+<main>
+
+<!-- ① 결론 -->
+<div class="card">
+  <h2>① 올해 급등한 종목은 이동평균선이 얼마나 가팔랐을까?</h2>
+  <p class="hint">"각도"는 이동평균선이 얼마나 가파르게 올라가는지를 뜻합니다. 각도가 클수록 평균 주가가 빨리 오르고 있다는 신호입니다.</p>
+  <div class="tabs" id="winTabs"></div>
+  <div class="row"><div class="fld" style="max-width:560px"><label><span id="winTxt"></span> 안에 <span class="v" id="thrV"></span> 이상 오르면 '급등주'로 봅니다 <span id="cntTxt" class="mut"></span></label>
+    <input type="range" id="thr" min="10" max="1000" step="10"></div></div>
+
+  <div class="big2">
+    <div class="panel">
+      <h3>급등주의 이평선 임계점 (이 각도를 넘으면 급등 구간일 가능성이 높음)</h3>
+      <div class="nums" id="thrNums"></div>
+      <div class="plain" id="thrPlain"></div>
+    </div>
+    <div class="panel">
+      <h3>통계적으로 믿을 만한가? (신호등)</h3>
+      <div id="lights"></div>
+    </div>
+  </div>
+  <div class="verdict" id="verdict"></div>
+
+  <details><summary>자세한 통계 수치 보기</summary><div class="kpis" id="kpis"></div>
+    <div id="hist" style="max-width:560px;margin-top:10px"></div></details>
+  <details><summary>고급 설정 (기울기 측정 방식·분석 대상 필터)</summary>
+    <div class="row">
+      <div class="fld"><label>기울기 측정 간격 <span class="v" id="lbV"></span> (며칠 전과 비교할지)</label><input type="range" id="lb" min="3" max="10" step="1" value="5"></div>
+      <div class="fld"><label>각도 환산: 하루 <span class="v" id="kV"></span> 상승 = 45°</label><input type="range" id="kk" min="0.5" max="3" step="0.5" value="1"></div>
+      <div class="fld"><label>분석 대상 섹터</label><select id="gsec"></select></div>
+      <div class="fld"><label>분석 대상 최소 시총 <span class="v" id="gmcV"></span></label><input type="range" id="gmc" min="0" max="5000" step="100" value="300"></div>
+    </div></details>
+</div>
+
+<!-- ② 시험 -->
+<div class="card">
+  <h2>② 직접 시험해 보기 — 이 각도를 넘은 날 샀다면?</h2>
+  <p class="hint">각도 기준을 움직여 보세요. 기준을 처음 넘은 날을 '신호일'로 보고, 며칠 뒤 수익률이 시장(같은 날 전체 종목 평균)보다 나았는지 확인합니다.</p>
+  <div class="row">
+    <div class="fld"><label>20일선 각도 <span class="v" id="t20V"></span> 이상</label><input type="range" id="t20" min="0" max="89" step="1"></div>
+    <div class="fld"><label>5일선 각도 <span class="v" id="t5V"></span> 이상</label><input type="range" id="t5" min="0" max="89" step="1"></div>
+    <div class="fld"><label>신호 후 보유 <span class="v" id="hV"></span></label><input type="range" id="hh" min="3" max="30" step="1" value="10"></div>
+    <button class="btn" id="btnAuto">임계점으로 맞추기</button>
+  </div>
+  <div class="verdict" id="simTxt"></div>
+  <div class="kpis" id="simK" style="margin-top:10px"></div>
+  <details><summary>각도 기준별 성과표 보기</summary><div class="scroll" style="max-height:340px"><table id="scan"></table></div></details>
+</div>
+
+<!-- ③ 스크리너 -->
+<div class="card">
+  <h2>③ 지금 조건에 맞는 종목 찾기 <span class="tag" id="scCnt"></span></h2>
+  <p class="hint" id="scHint"></p>
+  <div class="presets" id="presets"></div>
+  <div class="row">
+    <div class="fld"><label>20일선 각도 <span class="v" id="s20V"></span> 이상</label><input type="range" id="s20" min="0" max="89" step="1"></div>
+    <div class="fld"><label>5일선 각도 <span class="v" id="s5V"></span> 이상</label><input type="range" id="s5" min="0" max="89" step="1"></div>
+    <div class="fld"><label>섹터</label><select id="ssec"></select></div>
+    <div class="fld"><label>최소 시총 <span class="v" id="smcV"></span></label><input type="range" id="smc" min="0" max="5000" step="100" value="300"></div>
+    <div class="fld" style="min-width:150px;flex:0"><label><input type="checkbox" id="sabove" checked> 종가가 20일선 위</label></div>
+  </div>
+  <div class="row" style="justify-content:space-between">
+    <div class="seg" id="view"><span data-v="list" class="on">☰ 리스트로 보기</span><span data-v="chart">📈 차트 모양으로 보기</span></div>
+    <div class="fld" style="max-width:240px;flex:0 1 240px"><select id="ssort">
+      <option value="a20">정렬: 20일선 각도 높은 순</option><option value="a5">정렬: 5일선 각도 높은 순</option>
+      <option value="r1">정렬: 1개월 수익률 높은 순</option><option value="mc">정렬: 시총 큰 순</option></select></div>
+  </div>
+  <div id="scOut"></div>
+</div>
+
+<!-- ④ 사례 -->
+<div class="card">
+  <h2>④ 올해 급등했던 종목 사례 <span class="tag" id="cnt"></span></h2>
+  <p class="hint">①에서 정한 기준으로 뽑은 종목입니다. 행을 누르면 급등 당시의 차트와 각도를 볼 수 있습니다.</p>
+  <div class="scroll"><table id="list"></table></div>
+  <details><summary>섹터별로 몇 종목이나 급등했나</summary><div class="scroll" style="max-height:380px"><table id="secT"></table></div></details>
+</div>
+
+<div class="card note">
+  <h2 style="font-size:15px">읽는 법과 주의사항</h2>
+  <details open><summary>용어</summary>
+    <p><b>각도</b> 이동평균선이 며칠 전보다 얼마나 올랐는지를 하루 변화율로 바꿔 각도로 표시했습니다. 45° = 하루 1%씩 상승, 70° ≈ 하루 2.7%, 80° ≈ 하루 5.7%.</p>
+    <p><b>임계점</b> 급등주와 평범한 종목을 가장 잘 가르는 각도. 이 값을 넘은 종목 중 급등주 비율은 높고, 평범한 종목 비율은 낮은 지점입니다.</p>
+    <p><b>가속 시작 각도</b> 급등 구간 중 이평선이 가장 빠르게 가팔라진 날의 각도(중앙값). 임계점보다 낮아서 더 이른 신호입니다.</p>
+    <p><b>신호등</b> 🟢 우연이 아닐 가능성이 높음 · 🟡 애매함 · 🔴 우연과 구분되지 않음(또는 반대 방향).</p>
+  </details>
+  <details><summary>주의사항</summary>
+    <p>급등주는 정의상 이평선이 가파르기 때문에 ①의 신호등이 초록이어도 "각도가 크면 급등한다"는 뜻은 아닙니다. 앞으로 오를지는 ②의 신호등이 판단 기준입니다.</p>
+    <p>현재 상장 종목만 포함(생존편향), 올해 신규상장·시총 300억 미만·거래대금 2억 미만·액면분할 의심 종목은 제외했습니다. 투자 권유가 아닌 패턴 연구용입니다.</p>
+    <p class="mut" id="dropN"></p>
+  </details>
+</div>
+</main>
+
+<div id="modal"><div class="box">
+  <div class="top"><div><b id="chTitle" style="font-size:16px"></b><div class="mut" id="chSub" style="font-size:12.5px"></div></div><button class="btn" id="mclose">닫기 ✕</button></div>
+  <div class="legend"><span><i style="background:#1c2430"></i>종가</span><span><i style="background:var(--ma5)"></i>5일선</span><span><i style="background:var(--ma20)"></i>20일선</span>
+    <span><span style="color:#d92d20">▲</span> 20일선이 ②의 기준 각도를 처음 넘은 날</span><span><span style="color:#067647">◆</span> 20일선 최대 각도</span><span><span style="color:#b8860b">●</span> 가속이 가장 빨랐던 날</span><span style="background:#fff1c9;padding:0 6px">올해 최대 상승 구간</span></div>
+  <svg id="chart" viewBox="0 0 1200 560" width="100%"></svg>
+</div></div>
+<div id="tip"></div><div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const D=window.SURGE_DATA,W0=D.w0,T=D.dates.length,S=D.stocks;
+const WINS=[{k:"1M",n:21,lab:"1개월",thr:120},{k:"3M",n:63,lab:"3개월",thr:200},{k:"6M",n:126,lab:"6개월",thr:260},{k:"12M",n:T-W0-1,lab:"12개월(올해 전체)",thr:300}];
+const st={w:0,thr:120,lb:5,k:1,gsec:"전체",gmc:300,t20:60,t5:70,h:10,simAuto:true,
+  sc:{p:"acc",a20:50,a5:60,sec:"전체",mc:300,above:true,sort:"a20",view:"list",more:60},sortK:"ret",sortD:-1,sel:null};
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>x==null||isNaN(x)?"-":x.toFixed(d);
+const pc=(x,d=1)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+x.toFixed(d)+"%";
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/Math.max(1,a.length-1))};
+const med=a=>{if(!a.length)return NaN;const b=[...a].sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2};
+const quant=(a,q)=>{if(!a.length)return NaN;const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*(b.length-1)+0.5))]};
+function ncdf(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+const p2=z=>2*(1-ncdf(Math.abs(z)));
+const pfmt=p=>p<0.001?"0.1% 미만":(p*100).toFixed(1)+"%";
+const pct1=a=>Math.round(a)+"%";
+const perDay=a=>Math.tan(a*Math.PI/180)/st.k;   // 각도 → 하루 상승률(%)
+const toast=(m,ms=4000)=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",ms)};
+
+// ---------- 이평선·각도 ----------
+function ma(c,n){const o=new Float64Array(T).fill(NaN);let s=0;for(let i=0;i<T;i++){s+=c[i];if(i>=n)s-=c[i-n];if(i>=n-1)o[i]=s/n}return o}
+function angs(m,lb,k){const o=new Float64Array(T).fill(NaN);for(let i=lb;i<T;i++){if(m[i]>0&&m[i-lb]>0){const sl=((m[i]/m[i-lb]-1)*100/lb)*k;o[i]=Math.atan(sl)*180/Math.PI}}return o}
+function prep(){st.lb=+$("lb").value;st.k=+$("kk").value;
+  for(const s of S){const c=s[4];s.ma5=ma(c,5);s.ma20=ma(c,20);s.a5=angs(s.ma5,st.lb,st.k);s.a20=angs(s.ma20,st.lb,st.k)}fwdCache={}}
+function bestRun(c,N){let best=-1e9,bs=W0,be=W0;
+  for(let e=W0+1;e<T;e++){let lo=1e18,ls=e;for(let s=Math.max(W0,e-N);s<e;s++){if(c[s]<lo){lo=c[s];ls=s}}
+    const r=c[e]/lo-1;if(r>best){best=r;bs=ls;be=e}}return{r:best*100,s:bs,e:be}}
+const runCache={};
+function runs(wi){const w=WINS[wi];if(runCache[w.k])return runCache[w.k];return runCache[w.k]=S.map(s=>bestRun(s[4],w.n))}
+function peakIn(a,s,e){let b=-1e9,bi=-1;for(let i=s;i<=e;i++){if(!isNaN(a[i])&&a[i]>b){b=a[i];bi=i}}return bi<0?{v:NaN,i:-1}:{v:b,i:bi}}
+function accel(a,s,e){let b=-1e9,bi=-1;for(let i=Math.max(s,3);i<=e;i++){const d=a[i]-a[i-3];if(!isNaN(d)&&d>b){b=d;bi=i}}return bi}
+function mkO(i,r){const s=S[i];const p5=peakIn(s.a5,r.s,r.e),p20=peakIn(s.a20,r.s,r.e),ac=accel(s.a20,r.s,r.e),ac5=accel(s.a5,r.s,r.e);
+  return{s,idx:i,ret:r.r,rs:r.s,re:r.e,p5:p5.v,p5i:p5.i,p20:p20.v,p20i:p20.i,acI:ac,acA:ac>=0?s.a20[ac]:NaN,acA5:ac5>=0?s.a5[ac5]:NaN}}
+// ---------- 신호 검정 ----------
+let fwdCache={};
+function fwd(h){if(fwdCache[h])return fwdCache[h];const dm=new Float64Array(T).fill(NaN);
+  for(let t=W0;t<T-h;t++){let s=0,n=0;for(const x of S){s+=x[4][t+h]/x[4][t]-1;n++}dm[t]=s/n}return fwdCache[h]={dm}}
+function signals(th20,th5,h,filter){const {dm}=fwd(h);const ex=[],raw=[];
+  S.forEach(s=>{if(!filter(s))return;let last=-99,prev=false;
+    for(let t=W0;t<T-h;t++){const ok=s.a20[t]>=th20&&(th5<=0||s.a5[t]>=th5);
+      if(ok&&!prev&&t-last>20){const r=s[4][t+h]/s[4][t]-1;ex.push(r-dm[t]);raw.push(r);last=t}prev=ok}});
+  const n=ex.length;if(n<30)return{n,ok:false};
+  const m=mean(ex),se=sd(ex)/Math.sqrt(n),t=m/se,win=ex.filter(x=>x>0).length/n,wz=(win-0.5)/Math.sqrt(0.25/n);
+  return{n,ok:true,m:m*100,med:med(ex)*100,raw:mean(raw)*100,t,p:p2(t),win:win*100,wp:p2(wz)}}
+function roc(pos,neg){const P=pos.filter(x=>!isNaN(x)),N=neg.filter(x=>!isNaN(x));if(P.length<5||N.length<5)return null;
+  const all=[...P.map(v=>[v,1]),...N.map(v=>[v,0])].sort((a,b)=>a[0]-b[0]);
+  const rk=new Array(all.length);let i=0;while(i<all.length){let j=i;while(j+1<all.length&&all[j+1][0]===all[i][0])j++;const r=(i+j)/2+1;for(let k=i;k<=j;k++)rk[k]=r;i=j+1}
+  let sp=0;all.forEach((x,k)=>{if(x[1])sp+=rk[k]});const n1=P.length,n0=N.length,U=sp-n1*(n1+1)/2,auc=U/(n1*n0);
+  const z=(U-n1*n0/2)/Math.sqrt(n1*n0*(n1+n0+1)/12);
+  const Ps=[...P].sort((a,b)=>a-b),Ns=[...N].sort((a,b)=>a-b);const cnt=(a,v)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;a[m]<v?lo=m+1:hi=m}return a.length-lo};
+  let bj=-1,bt=0,tp=0,fp=0;for(const v of [...new Set(all.map(x=>x[0]))]){const a=cnt(Ps,v)/n1,b=cnt(Ns,v)/n0;if(a-b>bj){bj=a-b;bt=v;tp=a;fp=b}}
+  const pooled=Math.sqrt(((n1-1)*sd(P)**2+(n0-1)*sd(N)**2)/(n1+n0-2)),wt=(mean(P)-mean(N))/Math.sqrt(sd(P)**2/n1+sd(N)**2/n0);
+  return{auc,pU:p2(z),thr:bt,J:bj,tpr:tp,fpr:fp,d:(mean(P)-mean(N))/pooled,pt:p2(wt),medP:med(P),medN:med(N)}}
+// ---------- 계산 ----------
+const gflt=()=>s=>(st.gsec==="전체"||s[2]===st.gsec)&&s[3]>=st.gmc;
+let CUR;
+function compute(){const rr=runs(st.w),f=gflt(),rows=[],non=[];
+  S.forEach((s,i)=>{if(!f(s))return;const o=mkO(i,rr[i]);(o.ret>=st.thr?rows:non).push(o)});
+  const r5=roc(rows.map(o=>o.p5),non.map(o=>o.p5)),r20=roc(rows.map(o=>o.p20),non.map(o=>o.p20));
+  return{rows,non,r5,r20}}
+const lampHTML=(c,t,s)=>`<div class="light"><div class="lamp ${c}"><i></i><i></i><i></i></div><div class="t"><b>${t}</b><span>${s}</span></div></div>`;
+// ---------- ① ----------
+function renderTop(){
+  const w=WINS[st.w],{rows,non,r5,r20}=CUR;
+  $("winTxt").textContent=w.lab;$("thrV").textContent=`+${st.thr}%`;$("cntTxt").textContent=`→ 급등주 ${rows.length}종목 (전체의 ${fmt(rows.length/Math.max(1,rows.length+non.length)*100,0)}%)`;
+  $("lbV").textContent=`${st.lb}일`;$("kV").textContent=`${st.k}%`;$("gmcV").textContent=`${st.gmc}억`;
+  document.querySelectorAll("#winTabs .tab").forEach((t,i)=>t.classList.toggle("on",i===st.w));
+  const ac=rows.map(o=>o.acA).filter(x=>!isNaN(x)),ac5=rows.map(o=>o.acA5).filter(x=>!isNaN(x));CUR.ac=med(ac);CUR.ac5=med(ac5);
+  if(!r20||!r5){$("thrNums").innerHTML="";$("thrPlain").textContent="표본이 부족합니다. 급등 기준을 낮추거나 필터를 풀어 보세요.";$("lights").innerHTML=lampHTML("","판정 불가","표본 부족");$("verdict").innerHTML="";$("kpis").innerHTML="";return}
+  const num=(l,v,e)=>`<div class="num"><div class="l">${l}</div><div class="n">${fmt(v,0)}<small>°</small></div><div class="e">${e}</div></div>`;
+  $("thrNums").innerHTML=num("20일선 임계 각도",r20.thr,`하루 약 +${fmt(perDay(r20.thr),1)}%`)+num("5일선 임계 각도",r5.thr,`하루 약 +${fmt(perDay(r5.thr),1)}%`);
+  $("thrPlain").innerHTML=`급등주 10곳 중 <b>${Math.round(r20.tpr*10)}곳</b>은 20일선이 ${fmt(r20.thr,0)}°를 넘었고, 평범한 종목은 12곳 중 <b>${fmt(r20.fpr*12,0)}곳</b>만 넘었습니다.<br>`
+    +`<span class="mut">가속이 막 시작되는 지점(더 이른 신호)은 20일선 약 ${fmt(CUR.ac,0)}°, 5일선 약 ${fmt(CUR.ac5,0)}°입니다.</span>`;
+  // 신호등 1: 설명력
+  const sg=r20.pU<0.05&&r20.auc>=0.7,yl=r20.pU<0.1&&r20.auc>=0.6;
+  let h=lampHTML(sg?"g":yl?"y":"r","① 급등주는 각도가 다른가?",sg?`예, 뚜렷하게 다릅니다 (우연일 확률 ${pfmt(r20.pU)})`:yl?"차이는 있으나 약합니다":"평범한 종목과 구분되지 않습니다");
+  // 신호등 2는 시험 결과로
+  CUR.l1=sg?"g":yl?"y":"r";
+  $("lights").innerHTML=h+`<div id="light2"></div>`;
+  // 상세
+  const k=(l,n,s)=>`<div class="kpi"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`;
+  $("kpis").innerHTML=k("급등주 / 비급등주",`${rows.length} / ${non.length}`,"종목 수")+
+    k("급등주 최고 각도(중앙값)",`${fmt(r20.medP,0)}° / ${fmt(med(rows.map(o=>o.p5)),0)}°`,"20일선 / 5일선")+
+    k("비급등주 최고 각도(중앙값)",`${fmt(r20.medN,0)}° / ${fmt(med(non.map(o=>o.p5)),0)}°`,"20일선 / 5일선")+
+    k("분리력 AUC",fmt(r20.auc,3),"1에 가까울수록 잘 구분 (20일선)")+k("분리력 AUC",fmt(r5.auc,3),"5일선")+
+    k("Cohen d",fmt(r20.d,2),"평균 차이의 크기(20일선)")+k("검정 p값",pfmt(r20.pU),"Mann-Whitney(20일선)")+k("검정 p값",pfmt(r20.pt),"Welch t(20일선)");
+  hist(rows,non);
+}
+function hist(rows,non){const W=520,H=230,m={l:28,r:8,t:10,b:28},bw=5,nb=18;
+  const bin=a=>{const b=new Array(nb).fill(0);a.filter(x=>!isNaN(x)).forEach(x=>{b[Math.min(nb-1,Math.max(0,Math.floor(x/bw)))]++});return b.map(x=>x/Math.max(1,a.length)*100)};
+  const P=bin(rows.map(o=>o.p20)),N=bin(non.map(o=>o.p20)),mx=Math.max(1,...P,...N)*1.1,bwp=(W-m.l-m.r)/nb,x=i=>m.l+i*bwp,y=v=>H-m.b-(v/mx)*(H-m.t-m.b);
+  let s=`<div class="mut" style="font-size:12px">20일선 최고 각도 분포 (세로: 종목 비중 %)</div><svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for(let i=0;i<nb;i++){s+=`<rect x="${x(i)+1}" y="${y(N[i])}" width="${bwp/2-1}" height="${H-m.b-y(N[i])}" fill="#c4cad4"/><rect x="${x(i)+bwp/2}" y="${y(P[i])}" width="${bwp/2-1}" height="${H-m.b-y(P[i])}" fill="#e8590c"/>`;if(i%2==0)s+=`<text x="${x(i)}" y="${H-10}" font-size="11" fill="#667085" text-anchor="middle">${i*bw}°</text>`}
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="#98a2b3"/>`;
+  if(CUR.r20){const tx=m.l+CUR.r20.thr/bw*bwp;s+=`<line x1="${tx}" x2="${tx}" y1="${m.t}" y2="${H-m.b}" stroke="#067647" stroke-dasharray="4 3"/><text x="${tx+4}" y="${m.t+10}" font-size="11" fill="#067647">임계점 ${fmt(CUR.r20.thr,0)}°</text>`}
+  s+=`<text x="${W-m.r}" y="${m.t+10}" font-size="11" text-anchor="end" fill="#667085"><tspan fill="#e8590c">■</tspan> 급등주 <tspan fill="#c4cad4">■</tspan> 나머지</text></svg>`;$("hist").innerHTML=s}
+// ---------- ② ----------
+function renderSim(){
+  const {rows,r20,r5}=CUR;
+  if(st.simAuto&&r20&&r5){st.t20=Math.round(r20.thr);st.t5=Math.round(r5.thr);$("t20").value=st.t20;$("t5").value=st.t5}
+  $("t20V").textContent=`${st.t20}°`;$("t5V").textContent=st.t5?`${st.t5}°`:"(미사용 0°)";$("hV").textContent=`${st.h}거래일`;
+  const f=gflt(),r=signals(st.t20,st.t5,st.h,f),L=[];
+  const cond=`20일선 ${st.t20}° 이상`+(st.t5?` · 5일선 ${st.t5}° 이상`:"");
+  let c,t1,t2;
+  if(!r.ok){c="";t1="판정 불가";t2=`이 기준으로는 신호가 ${r.n}번뿐이라 판단할 수 없습니다. 기준을 낮춰 보세요.`;$("simK").innerHTML=""}
+  else{const sig=r.p<0.05;
+    if(sig&&r.m>0){c="g";t1="신호로 쓸 만합니다";t2=`${cond}을 처음 넘은 뒤 ${st.h}거래일 동안 시장보다 평균 ${pc(r.m,1)} 더 올랐고, 우연일 확률은 ${pfmt(r.p)}입니다.`}
+    else if(sig&&r.m<0){c="r";t1="오히려 시장보다 약했습니다";t2=`${cond}을 넘은 뒤 ${st.h}거래일 동안 시장보다 평균 ${pc(r.m,1)} 덜 올랐고, 이는 우연이 아닐 가능성이 높습니다(우연일 확률 ${pfmt(r.p)}). 이미 많이 오른 뒤라 추격 매수는 불리했습니다.`}
+    else if(r.p<0.15&&r.m>0){c="y";t1="애매합니다";t2=`시장보다 평균 ${pc(r.m,1)} 더 올랐지만 우연일 확률이 ${pfmt(r.p)}라 확신하기 어렵습니다.`}
+    else{c="r";t1="시장보다 낫다고 말할 수 없습니다";t2=`${cond}을 넘은 뒤 ${st.h}거래일 성과는 시장 대비 평균 ${pc(r.m,1)}로, 우연과 구분되지 않습니다(우연일 확률 ${pfmt(r.p)}).`}
+    const k=(l,n,s)=>`<div class="kpi"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`;
+    let hit=0,rem=[];for(const o of rows){for(let t=o.rs;t<=o.re;t++){if(o.s.a20[t]>=st.t20&&(st.t5<=0||o.s.a5[t]>=st.t5)){hit++;rem.push((o.s[4][o.re]/o.s[4][t]-1)*100);break}}}
+    $("simK").innerHTML=k("신호가 난 횟수",r.n.toLocaleString()+"회","종목 겹침 제외 근사")+k("시장 대비 평균",pc(r.m,2),`중앙값 ${pc(r.med,2)}`)+k("시장보다 오른 비율",fmt(r.win,0)+"%","50%면 동전 던지기 수준")+
+      k("급등주 중 기준 도달",rows.length?`${fmt(hit/rows.length*100,0)}%`:"-",rem.length?`도달 후 평균 남은 상승 ${pc(med(rem),0)}(중앙값)`:"")}
+  $("simTxt").innerHTML=`<b>${t1}</b> — ${t2}`;
+  const l2=lampHTML(c,"② 이 각도를 넘은 날 샀다면 이후에 더 올랐나?",t1+` (현재 시험 기준: ${cond})`);
+  const e=$("light2");if(e)e.innerHTML=l2;
+  // 결론 문장
+  const l1=CUR.l1;
+  if($("verdict")&&CUR.r20)$("verdict").innerHTML=`<b>한 줄 결론</b> · 급등주는 20일선이 약 ${fmt(CUR.r20.thr,0)}° 이상으로 가팔랐습니다(${l1==="g"?"통계적으로 뚜렷":"차이가 약함"}). `+
+    (c==="g"?"그 각도를 넘은 날 이후에도 시장보다 더 올라 신호로 쓸 만했습니다.":c==="y"?"다만 그 각도를 넘은 뒤의 성과는 애매해 보조 지표로만 보는 편이 안전합니다.":"다만 그 각도를 넘은 뒤에 사서 시장을 이겼다고는 말할 수 없어, '이미 급등 중인 종목을 찾는 용도'로 보는 것이 맞습니다.");
+  // 스캔표
+  let h=`<thead><tr><th>20일선 각도 ≥</th><th>신호 횟수</th><th>시장 대비 평균</th><th>우연일 확률</th><th>시장보다 오른 비율</th><th>급등주 도달률</th><th>도달 후 남은 상승</th></tr></thead><tbody>`;
+  for(const th of [10,20,30,40,50,60,70,80]){const q=signals(th,0,st.h,f);let hh=0,rm=[];
+    for(const o of rows){for(let t=o.rs;t<=o.re;t++){if(o.s.a20[t]>=th){hh++;rm.push((o.s[4][o.re]/o.s[4][t]-1)*100);break}}}
+    h+=`<tr><td>${th}°</td>`+(q.ok?`<td>${q.n}</td><td class="${q.m>=0?'up':'dn'}">${pc(q.m,2)}</td><td>${pfmt(q.p)}</td><td>${fmt(q.win,0)}%</td>`:`<td>${q.n}</td><td colspan=3 class="mut">표본 부족</td>`)+`<td>${rows.length?fmt(hh/rows.length*100,0)+"%":"-"}</td><td>${rm.length?pc(med(rm),0):"-"}</td></tr>`}
+  $("scan").innerHTML=h+"</tbody>";
+}
+// ---------- ③ 스크리너 ----------
+const PRESETS=[["acc","가속 시작 (이른 신호)"],["thr","임계점 이상 (강한 신호)"],["soft","완화 (넓게 보기)"]];
+function spark(s,n,w,h,detail){const a=T-n,b=T-1;let lo=1e18,hi=-1e18;
+  for(let i=a;i<=b;i++)for(const v of [s[4][i],s.ma20[i],s.ma5[i]])if(v>0){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  const X=i=>(i-a)/(n-1)*w,Y=v=>h-3-(v-lo)/((hi-lo)||1)*(h-6);
+  const P=(arr)=>{let d="";for(let i=a;i<=b;i++)if(arr[i]>0)d+=(d?"L":"M")+X(i).toFixed(1)+" "+Y(arr[i]).toFixed(1);return d};
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="none" style="display:block"><path d="${P(s.ma5)}" fill="none" stroke="#e8590c" stroke-width="1" opacity=".8"/><path d="${P(s.ma20)}" fill="none" stroke="#1971c2" stroke-width="1.5"/><path d="${P(s[4])}" fill="none" stroke="#1c2430" stroke-width="1.3"/><circle cx="${X(b)}" cy="${Y(s[4][b])}" r="2.5" fill="#d92d20"/></svg>`}
+function renderScreener(){
+  const c=st.sc,{r5,r20}=CUR;
+  if(c.p!=="custom"&&r20&&r5){const v={acc:[CUR.ac,CUR.ac5],thr:[r20.thr,r5.thr],soft:[30,50]}[c.p];c.a20=Math.round(v[0]);c.a5=Math.round(v[1]);$("s20").value=c.a20;$("s5").value=c.a5}
+  $("presets").innerHTML=PRESETS.map(p=>`<button class="btn ${c.p===p[0]?'pri':''}" data-p="${p[0]}">${p[1]}</button>`).join("");
+  $("s20V").textContent=`${c.a20}° (하루 +${fmt(perDay(c.a20),1)}%)`;$("s5V").textContent=`${c.a5}° (하루 +${fmt(perDay(c.a5),1)}%)`;$("smcV").textContent=`${c.mc}억`;
+  const t=T-1,out=[];
+  S.forEach((s,i)=>{if(c.sec!=="전체"&&s[2]!==c.sec)return;if(s[3]<c.mc)return;const a20=s.a20[t],a5=s.a5[t];
+    if(!(a20>=c.a20&&a5>=c.a5))return;if(c.above&&!(s[4][t]>s.ma20[t]))return;
+    out.push({s,i,a20,a5,r1:(s[4][t]/s[4][t-21]-1)*100,r3:(s[4][t]/s[4][t-63]-1)*100,ytd:(s[4][t]/s[4][W0]-1)*100,mc:s[3]})});
+  const key=c.sort;out.sort((x,y)=>y[key]-x[key]);CUR.sc=out;
+  $("scCnt").textContent=`${out.length}종목`;
+  $("scHint").textContent=`${D.dates[t]} 종가 기준, 전체 ${S.length}종목 중 두 이평선이 모두 위 각도 이상으로 가파르게 오르고 있는 종목입니다. 이미 오른 종목을 찾는 도구이며 매수 추천이 아닙니다.`;
+  $("ssort").value=c.sort;
+  document.querySelectorAll("#view span").forEach(x=>x.classList.toggle("on",x.dataset.v===c.view));
+  if(!out.length){$("scOut").innerHTML=`<p class="mut">조건에 맞는 종목이 없습니다. 위의 '완화' 버튼을 눌러 보세요.</p>`;return}
+  const show=out.slice(0,c.more);let h="";
+  if(c.view==="chart"){
+    h=`<div class="cards">`+show.map(o=>`<div class="sc" data-i="${o.i}"><div class="h"><b>${o.s[1]}</b><span class="${o.r1>=0?'up':'dn'}" style="font-size:12.5px">${pc(o.r1,0)}<span class="mut"> 1개월</span></span></div>
+      <div class="m">${o.s[2]} · ${o.s[0]}</div>${spark(o.s,60,220,80)}
+      <div class="b"><span class="badge b20">20일선 ${fmt(o.a20,0)}°</span><span class="badge b5">5일선 ${fmt(o.a5,0)}°</span><span class="badge bg">올해 ${pc(o.ytd,0)}</span></div></div>`).join("")+`</div>`;
+  }else{
+    h=`<div class="scroll"><table><thead><tr><th class="l">종목</th><th class="l">섹터</th><th>최근 3개월</th><th>20일선 각도</th><th>5일선 각도</th><th>1개월</th><th>3개월</th><th>올해</th><th>시총(억)</th></tr></thead><tbody>`+
+      show.map(o=>`<tr data-i="${o.i}"><td class="l"><b>${o.s[1]}</b> <span class="mut">${o.s[0]}</span></td><td class="l"><span class="tag">${o.s[2]}</span></td><td style="width:110px">${spark(o.s,63,100,24)}</td><td>${fmt(o.a20,0)}°</td><td>${fmt(o.a5,0)}°</td><td class="${o.r1>=0?'up':'dn'}">${pc(o.r1,0)}</td><td class="${o.r3>=0?'up':'dn'}">${pc(o.r3,0)}</td><td class="${o.ytd>=0?'up':'dn'}">${pc(o.ytd,0)}</td><td>${o.mc.toLocaleString()}</td></tr>`).join("")+`</tbody></table></div>`;
+  }
+  if(out.length>show.length)h+=`<p style="text-align:center"><button class="btn" id="more">더 보기 (${out.length-show.length}종목 남음)</button></p>`;
+  $("scOut").innerHTML=h;
+}
+// ---------- ④ 사례 ----------
+const COLS=[["name","종목",1],["sec","섹터",1],["ret","상승률"],["rng","급등 구간",1],["p5","5일선 최대각"],["p20","20일선 최대각"],["acA","가속 시작 20일선각"],["trig","②기준 첫 돌파일",1],["rem","돌파 후 남은 상승"],["mcap","시총(억)"]];
+function trigOf(o){for(let t=o.rs;t<=o.re;t++)if(o.s.a20[t]>=st.t20&&(st.t5<=0||o.s.a5[t]>=st.t5))return t;return -1}
+function renderCases(){
+  const rows=CUR.rows;$("cnt").textContent=`${rows.length}종목 · ${WINS[st.w].lab} +${st.thr}% 이상`;
+  rows.forEach(o=>o.trig=trigOf(o));
+  const key=st.sortK,d=st.sortD,val=o=>({name:o.s[1],sec:o.s[2],ret:o.ret,rng:o.rs,p5:o.p5,p20:o.p20,acA:o.acA,trig:o.trig,rem:o.trig>=0?(o.s[4][o.re]/o.s[4][o.trig]-1)*100:-1e9,mcap:o.s[3]})[key];
+  const a=[...rows].sort((x,y)=>{const u=val(x),v=val(y);return (typeof u==="string"?u.localeCompare(v):(u-v))*d});
+  let h="<thead><tr>"+COLS.map(c=>`<th class="${c[2]?'l':''}" data-k="${c[0]}">${c[1]}${st.sortK===c[0]?(st.sortD<0?" ▼":" ▲"):""}</th>`).join("")+"</tr></thead><tbody>";
+  for(const o of a){const c=o.s[4];h+=`<tr data-i="${o.idx}"><td class="l"><b>${o.s[1]}</b> <span class="mut">${o.s[0]}</span></td><td class="l"><span class="tag">${o.s[2]}</span></td><td class="up">${pc(o.ret,0)}</td><td class="l mut">${D.dates[o.rs].slice(5)} → ${D.dates[o.re].slice(5)}</td><td>${fmt(o.p5,0)}°</td><td>${fmt(o.p20,0)}°</td><td>${fmt(o.acA,0)}°</td><td class="l">${o.trig>=0?D.dates[o.trig].slice(5):"미도달"}</td><td>${o.trig>=0?pc((c[o.re]/c[o.trig]-1)*100,0):"-"}</td><td>${o.s[3].toLocaleString()}</td></tr>`}
+  $("list").innerHTML=h+"</tbody>";
+  const m={};const add=(o,sv)=>{const k=o.s[2];(m[k]=m[k]||{n:0,s:0,p20:[],ret:[]});m[k].n++;if(sv){m[k].s++;m[k].p20.push(o.p20);m[k].ret.push(o.ret)}};
+  rows.forEach(o=>add(o,1));CUR.non.forEach(o=>add(o,0));
+  const e=Object.entries(m).filter(x=>x[1].s>0).sort((x,y)=>y[1].s-x[1].s||y[1].s/y[1].n-x[1].s/x[1].n);
+  let t=`<thead><tr><th class="l">섹터</th><th>급등주</th><th>섹터 전체 종목</th><th>급등 비중</th><th>평균 상승률</th><th>20일선 최대각(중앙)</th></tr></thead><tbody>`;
+  for(const [k,v] of e)t+=`<tr><td class="l"><b>${k}</b></td><td>${v.s}</td><td>${v.n}</td><td>${fmt(v.s/v.n*100,0)}%</td><td class="up">${pc(mean(v.ret),0)}</td><td>${fmt(med(v.p20),0)}°</td></tr>`;
+  $("secT").innerHTML=t+"</tbody>";
+}
+// ---------- 모달 차트 ----------
+function openChart(i){st.sel=i;$("modal").style.display="block";document.body.style.overflow="hidden";drawChart()}
+function drawChart(){
+  const i=st.sel,s=S[i],c=s[4],o=mkO(i,runs(st.w)[i]);const svg=$("chart");
+  $("chTitle").textContent=`${s[1]} (${s[0]})`;
+  const t=T-1;$("chSub").textContent=`${s[2]} · 시총 ${s[3].toLocaleString()}억 · 현재 20일선 ${fmt(s.a20[t],0)}° / 5일선 ${fmt(s.a5[t],0)}° · 올해 최대 상승 구간(${WINS[st.w].lab} 이내) ${D.dates[o.rs]} → ${D.dates[o.re]} ${pc(o.ret,0)}`;
+  const a=W0,b=T-1,n=b-a,L=60,R=20,pt=10,ph=300,gap=40,ah=150,H=pt+ph+gap+ah+30,W=1200;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const X=i=>L+(i-a)/n*(W-L-R);let lo=Infinity,hi=-Infinity;for(let k=a;k<=b;k++)for(const v of [c[k],s.ma5[k],s.ma20[k]])if(v>0){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  const ly=v=>pt+ph-(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*ph;
+  let amax=10,amin=0;for(let k=a;k<=b;k++)for(const v of [s.a5[k],s.a20[k]])if(!isNaN(v)){amax=Math.max(amax,v);amin=Math.min(amin,v)}
+  amax=Math.ceil(amax/10)*10;amin=Math.floor(amin/10)*10;const ay=v=>pt+ph+gap+ah-(v-amin)/(amax-amin)*ah;
+  let g=`<rect x="${X(o.rs)}" y="${pt}" width="${X(o.re)-X(o.rs)}" height="${ph+gap+ah}" fill="#fff1c9" opacity=".7"/>`;
+  const line=(arr,y,col,w)=>{let d="",on=false;for(let k=a;k<=b;k++){const v=arr[k];if(isNaN(v)||(y===ly&&!(v>0))){on=false;continue}d+=(on?"L":"M")+X(k).toFixed(1)+" "+y(v).toFixed(1);on=true}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`};
+  g+=line(c,ly,"#1c2430",1.6)+line(s.ma5,ly,"#e8590c",1.4)+line(s.ma20,ly,"#1971c2",1.8)+line(s.a5,ay,"#e8590c",1.3)+line(s.a20,ay,"#1971c2",1.8);
+  for(const f of [lo,Math.sqrt(lo*hi),hi])g+=`<text x="${L-6}" y="${ly(f)+4}" text-anchor="end" font-size="11" fill="#667085">${Math.round(f).toLocaleString()}</text>`;
+  for(const v of [amin,0,amax])g+=`<text x="${L-6}" y="${ay(v)+4}" text-anchor="end" font-size="11" fill="#667085">${v}°</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${ay(0)}" y2="${ay(0)}" stroke="#98a2b3"/><line x1="${L}" x2="${W-R}" y1="${ay(st.t20)}" y2="${ay(st.t20)}" stroke="#d92d20" stroke-dasharray="5 4"/><text x="${W-R}" y="${ay(st.t20)-4}" text-anchor="end" font-size="11" fill="#d92d20">② 기준: 20일선 ${st.t20}°</text>`;
+  const ms=new Set();for(let k=a;k<=b;k++){const m=D.dates[k].slice(0,7);if(!ms.has(m)){ms.add(m);g+=`<text x="${X(k)}" y="${H-8}" font-size="11" fill="#667085">${+m.slice(5)}월</text>`}}
+  g+=`<text x="${L}" y="${pt+ph+gap-8}" font-size="12" fill="#667085">이평선 각도 (아래 패널)</text>`;
+  const tr=trigOf(o);if(tr>=0)g+=`<path d="M${X(tr)} ${ly(c[tr])+4} l-6 11 h12z" fill="#d92d20"/>`;
+  if(o.p20i>=0)g+=`<path d="M${X(o.p20i)} ${ay(s.a20[o.p20i])-7} l6 7 -6 7 -6 -7z" fill="#067647"/>`;
+  if(o.acI>=0)g+=`<circle cx="${X(o.acI)}" cy="${ay(s.a20[o.acI])}" r="5.5" fill="#b8860b"/><text x="${X(o.acI)+8}" y="${ay(s.a20[o.acI])+14}" font-size="11" fill="#b8860b">가속 ${fmt(s.a20[o.acI],0)}°</text>`;
+  g+=`<g id="cross"></g><rect id="hit" x="${L}" y="${pt}" width="${W-L-R}" height="${ph+gap+ah}" fill="transparent"/>`;svg.innerHTML=g;
+  const hit=$("hit");hit.onmousemove=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let k=Math.round(a+(px-L)/(W-L-R)*n);k=Math.max(a,Math.min(b,k));
+    $("cross").innerHTML=`<line x1="${X(k)}" x2="${X(k)}" y1="${pt}" y2="${pt+ph+gap+ah}" stroke="#667085" stroke-dasharray="3 3"/>`;
+    const tp=$("tip");tp.style.display="block";tp.style.left=ev.clientX+14+"px";tp.style.top=ev.clientY+14+"px";
+    tp.innerHTML=`${D.dates[k]}<br>종가 ${c[k].toLocaleString()}<br>5일선 ${fmt(s.ma5[k],0)} (${fmt(s.a5[k],0)}°)<br>20일선 ${fmt(s.ma20[k],0)} (${fmt(s.a20[k],0)}°)`};
+  hit.onmouseleave=()=>{$("tip").style.display="none";$("cross").innerHTML=""}}
+function closeChart(){$("modal").style.display="none";document.body.style.overflow="";$("tip").style.display="none"}
+// ---------- 업데이트 버튼 ----------
+let API=false;
+async function detect(){try{const r=await fetch("api/status",{cache:"no-store"});const j=await r.json();if(j&&j.local){API=true;$("btnPush").style.display="";return j}}catch(e){}return null}
+async function doUpdate(){
+  if(!API){toast("이 화면은 보기 전용 공유본입니다.\n데이터 담당자 PC에서 serve.py를 실행하고 같은 버튼을 누르면 새 날짜가 추가됩니다.",7000);return}
+  $("btnUp").disabled=true;$("btnUp").textContent="받는 중…";
+  await fetch("api/update",{method:"POST"});
+  const poll=async()=>{const j=await (await fetch("api/status",{cache:"no-store"})).json();
+    if(j.running){$("btnUp").textContent=(j.log[j.log.length-1]||"받는 중…").slice(0,24);setTimeout(poll,1200);return}
+    $("btnUp").disabled=false;$("btnUp").textContent="🔄 새 날짜 데이터 받기";
+    if(j.error){toast("실패: "+j.error,8000);return}
+    toast(j.log[j.log.length-1]||"완료");setTimeout(()=>location.reload(),1800)};
+  poll()}
+async function doPush(){if(!confirm("새 데이터를 깃허브에 올려 공유 페이지에 반영할까요?"))return;$("btnPush").disabled=true;
+  try{const j=await (await fetch("api/push",{method:"POST"})).json();toast(j.ok?"깃허브에 올렸습니다. 공유 페이지는 1~2분 뒤 반영됩니다.":"올리기 실패:\n"+j.msg,8000)}catch(e){toast("올리기 실패")}$("btnPush").disabled=false}
+// ---------- 렌더·이벤트 ----------
+function render(){CUR=compute();renderTop();renderSim();renderScreener();renderCases()}
+function init(){
+  $("asof").innerHTML=`데이터 기준일 <b>${D.asof}</b><br>${D.updated?"마지막 업데이트 "+D.updated:"분석 종목 "+S.length+"개"}`;
+  $("winTabs").innerHTML=WINS.map((w,i)=>`<div class="tab" data-w="${i}">${w.lab}</div>`).join("");
+  const secs=[...new Set(S.map(s=>s[2]))].sort(),opt=`<option>전체</option>`+secs.map(x=>`<option>${x}</option>`).join("");$("gsec").innerHTML=opt;$("ssec").innerHTML=opt;
+  $("thr").value=st.thr;$("t20").value=st.t20;$("t5").value=st.t5;$("s20").value=st.sc.a20;$("s5").value=st.sc.a5;
+  $("winTabs").onclick=e=>{const t=e.target.closest(".tab");if(!t)return;st.w=+t.dataset.w;st.thr=WINS[st.w].thr;$("thr").value=st.thr;render()};
+  const on=(id,f)=>$(id).addEventListener("input",()=>{f();render()});
+  on("thr",()=>st.thr=+$("thr").value);on("lb",()=>{prep()});on("kk",()=>{prep()});on("gsec",()=>st.gsec=$("gsec").value);on("gmc",()=>st.gmc=+$("gmc").value);
+  on("t20",()=>{st.t20=+$("t20").value;st.simAuto=false});on("t5",()=>{st.t5=+$("t5").value;st.simAuto=false});on("hh",()=>st.h=+$("hh").value);
+  $("btnAuto").onclick=()=>{st.simAuto=true;render()};
+  on("s20",()=>{st.sc.a20=+$("s20").value;st.sc.p="custom";st.sc.more=60});on("s5",()=>{st.sc.a5=+$("s5").value;st.sc.p="custom";st.sc.more=60});
+  on("ssec",()=>{st.sc.sec=$("ssec").value;st.sc.more=60});on("smc",()=>{st.sc.mc=+$("smc").value;st.sc.more=60});
+  $("sabove").onchange=()=>{st.sc.above=$("sabove").checked;renderScreener()};on("ssort",()=>st.sc.sort=$("ssort").value);
+  $("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sc.p=b.dataset.p;st.sc.more=60;renderScreener()};
+  $("view").onclick=e=>{const b=e.target.closest("span");if(!b)return;st.sc.view=b.dataset.v;renderScreener()};
+  $("scOut").onclick=e=>{if(e.target.id==="more"){st.sc.more+=60;renderScreener();return}const el=e.target.closest("[data-i]");if(el)openChart(+el.dataset.i)};
+  $("list").onclick=e=>{const th=e.target.closest("th");if(th){const k=th.dataset.k;if(st.sortK===k)st.sortD*=-1;else{st.sortK=k;st.sortD=-1}renderCases();return}const tr=e.target.closest("tr[data-i]");if(tr)openChart(+tr.dataset.i)};
+  $("mclose").onclick=closeChart;$("modal").onclick=e=>{if(e.target.id==="modal")closeChart()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeChart()});
+  $("btnUp").onclick=doUpdate;$("btnPush").onclick=doPush;
+  $("dropN").textContent=`유니버스 ${D.universe}종목 중 제외: ${Object.entries(D.drop).map(([k,v])=>k+" "+v).join(" · ")}.`;
+  prep();render();detect();
+}
+init();
+</script></body></html>
